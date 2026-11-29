@@ -97,19 +97,19 @@ function slackText(value, limit) {
 		.replaceAll(">", "&gt;");
 }
 
-function formatMessages(label, results) {
+function formatMessages(results) {
 	const count = results.reduce(
 		(total, { reviews }) => total + reviews.length,
 		0,
 	);
-	const heading = `*App Storeレビュー | ${label}（日本時間） | 未通知${count}件*`;
+	const heading = `*App Storeレビュー | 未通知${count}件*`;
 	const messages = [];
 	let message = { text: heading, ids: [] };
 	for (const { app, reviews } of results) {
 		const appHeading = `\n\n*${app.name} | ${reviews.length}件*`;
 		let section = appHeading;
 		for (const review of reviews) {
-			const entry = `\n\n${review.date} ★${review.rating}/5（${slackText(review.territory, 12)}） ${slackText(review.title, 120)}\n${slackText(review.body, 500)}`;
+			const entry = `\n\n${review.date} ★${review.rating}（${slackText(review.territory, 12)}） ${slackText(review.title, 120)}\n${slackText(review.body, 500)}`;
 			if (
 				message.text.length + section.length + entry.length > 3500 &&
 				message.ids.length
@@ -147,7 +147,7 @@ export async function notifyUnpostedReviews({
 		return { app, reviews: unposted };
 	});
 	if (dryRun) return;
-	const messages = formatMessages(label, pending);
+	const messages = formatMessages(pending);
 	if (!messages.length) return;
 	await state.prepare();
 	for (const { text, ids } of messages) {

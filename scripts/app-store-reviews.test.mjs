@@ -127,3 +127,36 @@ test("initializes the state branch and uses the returned file SHA for updates", 
 	await state.save(["123:new"]);
 	assert.deepEqual(methods, ["GET", "GET", "POST", "PUT", "PUT"]);
 });
+
+test("shows the review date and star rating only in the review entry", async () => {
+	const messages = [];
+	await notifyUnpostedReviews({
+		label: "2026-11-26〜2026-11-28",
+		results: [
+			{
+				app,
+				reviews: [
+					{
+						id: "123:new",
+						date: "2026-11-28",
+						rating: 2,
+						territory: "JPN",
+						title: "タイトル",
+						body: "本文",
+					},
+				],
+			},
+		],
+		state: {
+			postedIds: new Set(),
+			prepare: async () => {},
+			save: async () => {},
+		},
+		post: async (text) => {
+			messages.push(text);
+		},
+	});
+	assert.deepEqual(messages, [
+		"*App Storeレビュー | 未通知1件*\n\n*Test App | 1件*\n\n2026-11-28 ★2（JPN） タイトル\n本文",
+	]);
+});
